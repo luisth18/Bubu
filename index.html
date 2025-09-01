@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Mi Amor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 100vw;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            background: linear-gradient(to bottom, #ff7e5f, #feb47b, #6a85b6, #4a569d);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            box-sizing: border-box;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        .frame {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .frame::before, .frame::after {
+            content: "";
+            position: fixed;
+            background: rgba(255, 255, 255, 0.2);
+            z-index: 1;
+        }
+
+        .frame::before {
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(to right, #ff9ac9, #ff6b8b, #ff9ac9);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .frame::after {
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: linear-gradient(to right, #ff9ac9, #ff6b8b, #ff9ac9);
+            border-top: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .frame-corner {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            z-index: 1;
+        }
+
+        .frame-corner:nth-child(1) {
+            top: 0;
+            left: 0;
+            border-top: 3px solid #ff6b8b;
+            border-left: 3px solid #ff6b8b;
+        }
+
+        .frame-corner:nth-child(2) {
+            top: 0;
+            right: 0;
+            border-top: 3px solid #ff6b8b;
+            border-right: 3px solid #ff6b8b;
+        }
+
+        .frame-corner:nth-child(3) {
+            bottom: 0;
+            left: 0;
+            border-bottom: 3px solid #ff6b8b;
+            border-left: 3px solid #ff6b8b;
+        }
+
+        .frame-corner:nth-child(4) {
+            bottom: 0;
+            right: 0;
+            border-bottom: 3px solid #ff6b8b;
+            border-right: 3px solid #ff6b8b;
+        }
+
+        .content-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+            gap: 40px;
+            margin-bottom: 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tree-container {
+            width: 40vw;
+            height: 40vw;
+            max-width: 500px;
+            max-height: 500px;
+            min-width: 280px;
+            min-height: 280px;
+            z-index: 2;
+            transition: all 1.2s cubic-bezier(.77,0,.18,1);
+            flex-shrink: 0;
+            position: relative;
+            filter: drop-shadow(0 0 15px rgba(255, 107, 139, 0.5));
+        }
+
+        .tree-container svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .tree-container svg path {
+            transition: fill-opacity 0.5s, stroke-dashoffset 1.2s;
+        }
+
+        .tree-container.move-and-scale {
+            transform: scale(1.15);
+        }
+
+        .animated-heart {
+            transform-origin: center;
+            animation: beat 1.2s infinite;
+            cursor: pointer;
+        }
+
+        @keyframes beat {
+            0%, 50%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            75% { transform: scale(0.95); }
+        }
+
+        .dedication-text {
+            width: 40%;
+            max-width: 500px;
+            font-size: 1.1rem;
+            text-align: left;
+            color: #333;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            white-space: pre-line;
+            z-index: 3;
+            opacity: 0;
+            padding: 1.8em;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            line-height: 1.6;
+            transition: opacity 0.8s ease;
+        }
+
+        .dedication-text.typing {
+            opacity: 1;
+        }
+
+        #floating-objects {
+            position: fixed;
+            left: 0; top: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .floating-item {
+            position: absolute;
+            will-change: transform, opacity;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .floating-petal {
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(ellipse at center, #ff9ac9 0%, #ff6b8b 100%);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(199, 21, 133, 0.2);
+            opacity: 0.85;
+        }
+
+        .floating-heart {
+            font-size: 20px;
+            opacity: 0.7;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .floating-star {
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.8);
+            opacity: 0;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .signature {
+            display: block;
+            margin: 1.5em 0 0 0;
+            font-family: 'Dancing Script', cursive, sans-serif;
+            font-size: 1.8rem;
+            color: #e60026;
+            opacity: 0;
+            z-index: 5;
+            white-space: pre;
+            transition: opacity 1s ease;
+            text-align: right;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .signature.visible {
+            opacity: 1;
+        }
+
+        .countdown {
+            position: fixed;
+            left: 50%;
+            bottom: 5%;
+            transform: translateX(-50%);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            color: #555;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 0.8em 1.2em;
+            border-radius: 20px;
+            z-index: 6;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            pointer-events: none;
+            letter-spacing: 0.05em;
+            min-width: 280px;
+            max-width: 90vw;
+            text-align: center;
+            transition: opacity 0.8s cubic-bezier(.77,0,.18,1), transform 0.8s cubic-bezier(.77,0,.18,1);
+            opacity: 0;
+            transform: translateX(-50%) translateY(30px);
+            border: 1px solid #ffe4e6;
+        }
+
+        .countdown.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .love-phrases {
+            position: fixed;
+            top: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            z-index: 4;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            pointer-events: none;
+        }
+
+        .love-phrases.visible {
+            opacity: 1;
+        }
+
+        .secret-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2em;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 20;
+            text-align: center;
+            max-width: 80%;
+            transition: transform 0.5s ease;
+            border: 2px solid #ff6b8b;
+        }
+
+        .secret-message.visible {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .secret-message h3 {
+            color: #ff6b8b;
+            margin-bottom: 15px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+        }
+
+        .secret-message p {
+            font-family: 'Georgia', serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .close-message {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 1.5rem;
+            color: #ff6b8b;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+        }
+
+        .light-beam {
+            position: absolute;
+            width: 150%;
+            height: 100px;
+            background: linear-gradient(to bottom, 
+                rgba(255, 255, 255, 0.2) 0%, 
+                rgba(255, 255, 255, 0.1) 20%,
+                rgba(255, 255, 255, 0) 100%);
+            transform: rotate(-45deg);
+            z-index: 2;
+            pointer-events: none;
+            animation: beamMove 8s infinite;
+        }
+
+        @keyframes beamMove {
+            0%, 100% { left: -50%; top: -50%; }
+            50% { left: 50%; top: 50%; }
+        }
+
+        @media (max-width: 900px) {
+            .content-container {
+                flex-direction: column;
+                gap: 30px;
+                margin-bottom: 40px;
+            }
+            
+            .tree-container {
+                width: 70vw;
+                height: 70vw;
+            }
+            
+            .dedication-text {
+                width: 80%;
+                max-width: 600px;
+                text-align: center;
+            }
+            
+            .signature {
+                text-align: center;
+            }
+
+            .love-phrases {
+                font-size: 1.5rem;
+                top: 10px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+            
+            .tree-container {
+                width: 85vw;
+                height: 85vw;
+            }
+            
+            .dedication-text {
+                width: 90%;
+                padding: 1.2em;
+                font-size: 1rem;
+            }
+            
+            .signature {
+                font-size: 1.5rem;
+            }
+            
+            .countdown {
+                bottom: 3%;
+                font-size: 0.9rem;
+                padding: 0.6em 1em;
+            }
+
+            .love-phrases {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-height: 700px) {
+            body {
+                padding: 10px;
+            }
+            
+            .content-container {
+                margin-bottom: 30px;
+            }
+            
+            .dedication-text {
+                padding: 1em;
+                font-size: 0.95rem;
+            }
+
+            .love-phrases {
+                font-size: 1.2rem;
+                top: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="frame"></div>
+    <div class="frame-corner"></div>
+    <div class="frame-corner"></div>
+    <div class="frame-corner"></div>
+    <div class="frame-corner"></div>
+
+    <div id="floating-objects"></div>
+    
+    <div class="love-phrases" id="love-phrases"></div>
+    
+    <div class="content-container">
+        <div class="tree-container" id="tree-container">
+            <div class="light-beam"></div>
+        </div>
+        <div class="dedication-text" id="dedication-text">
+            <div class="signature" id="signature"></div>
+        </div>
+    </div>
+    
+    <div class="countdown" id="countdown"></div>
+
+    <div class="secret-message" id="secret-message">
+        <button class="close-message" id="close-message">×</button>
+        <h3>Mi Poema para Ti</h3>
+        <p>
+            Eres el latido que anima mi día,<br>
+            la sonrisa que ilumina mi alma.<br>
+            En cada amanecer, en cada armonía,<br>
+            eres el verso que nunca se acaba.<br><br>
+            Contigo el tiempo vuela sin sentir,<br>
+            y en tu mirada encuentro mi destino.<br>
+            Eres mi amor, mi porvenir,<br>
+            el latido eterno de este camino.
+        </p>
+    </div>
+    
+    <script>
+        const lovePhrases = [
+            "Te amo por la linda que eres",
+            "Te amo por lo dedicada que eres",
+            "Te amo por ese rico cuerpo que tienes",
+            "Te amo por esa forma de pensar que tienes",
+            "Te amo por lo talentosa que eres",
+            "Te amo por la hermosa voz que tienes",
+            "Te amo por esos lindos ojos que tienes",
+            "Te amo mucho por ser mi bubucita"
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initSunsetBackground();
+            startFloatingHearts();
+            startFloatingStars();
+            showLovePhrases();
+            initSecretMessage();
+        });
+
+        function initSunsetBackground() {
+            document.body.style.background = "linear-gradient(to bottom, #ff7e5f, #feb47b, #6a85b6, #4a569d)";
+            document.body.style.backgroundSize = "400% 400%";
+        }
+
+        function showLovePhrases() {
+            const phrasesContainer = document.getElementById('love-phrases');
+            let currentIndex = 0;
+            
+            function showNextPhrase() {
+                phrasesContainer.textContent = lovePhrases[currentIndex];
+                phrasesContainer.classList.add('visible');
+                
+                setTimeout(() => {
+                    phrasesContainer.classList.remove('visible');
+                    
+                    setTimeout(() => {
+                        currentIndex = (currentIndex + 1) % lovePhrases.length;
+                        showNextPhrase();
+                    }, 1000);
+                }, 3000);
+            }
+            
+            showNextPhrase();
+        }
+
+        function initSecretMessage() {
+            const secretMessage = document.getElementById('secret-message');
+            const closeButton = document.getElementById('close-message');
+            
+            closeButton.addEventListener('click', function() {
+                secretMessage.classList.remove('visible');
+            });
+            
+            setTimeout(() => {
+                const hearts = document.querySelectorAll('.animated-heart');
+                hearts.forEach(heart => {
+                    heart.addEventListener('click', function() {
+                        secretMessage.classList.add('visible');
+                    });
+                    heart.style.cursor = 'pointer';
+                });
+            }, 4000);
+        }
+
+        function startFloatingHearts() {
+            const container = document.getElementById('floating-objects');
+            
+            function createHeart() {
+                const heart = document.createElement('div');
+                heart.className = 'floating-item floating-heart';
+                heart.innerHTML = '❤️';
+                heart.style.left = `${Math.random() * 100}%`;
+                heart.style.top = `${100 + Math.random() * 10}%`;
+                heart.style.fontSize = `${Math.random() * 15 + 15}px`;
+                heart.style.opacity = '0.7';
+                
+                container.appendChild(heart);
+                
+                const duration = 8000 + Math.random() * 5000;
+                const drift = (Math.random() - 0.5) * 100;
+                
+                setTimeout(() => {
+                    heart.style.transition = `transform ${duration}ms linear, opacity ${duration}ms linear`;
+                    heart.style.transform = `translate(${drift}px, -120vh) rotate(${Math.random() * 360}deg)`;
+                    heart.style.opacity = '0';
+                }, 100);
+
+                setTimeout(() => {
+                    if (heart.parentNode) heart.parentNode.removeChild(heart);
+                }, duration + 1000);
+            }
+            
+            setInterval(createHeart, 800);
+            
+            for (let i = 0; i < 10; i++) {
+                setTimeout(createHeart, i * 300);
+            }
+        }
+
+        function startFloatingStars() {
+            const container = document.getElementById('floating-objects');
+            
+            function createStar() {
+                const star = document.createElement('div');
+                star.className = 'floating-item floating-star';
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                container.appendChild(star);
+                
+                setTimeout(() => {
+                    if (star.parentNode) star.parentNode.removeChild(star);
+                }, 3000);
+            }
+            
+            setInterval(createStar, 300);
+            
+            for (let i = 0; i < 20; i++) {
+                setTimeout(createStar, i * 150);
+            }
+        }
+
+        fetch('Img/treelove.svg')
+            .then(res => res.text())
+            .then(svgText => {
+                const container = document.getElementById('tree-container');
+                container.innerHTML = svgText;
+                const svg = container.querySelector('svg');
+                if (!svg) return;
+                const allPaths = Array.from(svg.querySelectorAll('path'));
+                
+                allPaths.forEach(path => {
+                    path.style.stroke = '#222';
+                    path.style.strokeWidth = '2.5';
+                    path.style.fillOpacity = '0';
+                    const length = path.getTotalLength();
+                    path.style.strokeDasharray = length;
+                    path.style.strokeDashoffset = length;
+                    path.style.transition = 'none';
+                });
+                
+                setTimeout(() => {
+                    allPaths.forEach((path, i) => {
+                        path.style.transition = `stroke-dashoffset 1.2s cubic-bezier(.77,0,.18,1) ${i * 0.08}s, fill-opacity 0.5s ${0.9 + i * 0.08}s`;
+                        path.style.strokeDashoffset = '0';
+                        
+                        setTimeout(() => {
+                            path.style.fillOpacity = '1';
+                        }, 1200 + i * 80);
+                    });
+                    
+                    const totalDuration = 1200 + (allPaths.length - 1) * 80 + 500;
+                    
+                    setTimeout(() => {
+                        container.classList.add('move-and-scale');
+                        
+                        setTimeout(() => {
+                            showDedicationText();
+                            startFloatingObjects();
+                            showCountdown();
+                        }, 1200);
+                    }, totalDuration);
+                }, 50);
+                
+                const heartPaths = allPaths.filter(el => {
+                    const style = el.getAttribute('style') || '';
+                    return style.includes('#FC6F58') || style.includes('#C1321F');
+                });
+                
+                heartPaths.forEach(path => {
+                    path.classList.add('animated-heart');
+                });
+            });
+
+        function getURLParam(name) {
+            const url = new URL(window.location.href);
+            return url.searchParams.get(name);
+        }
+
+        function showDedicationText() { 
+            let text = getURLParam('text');
+            if (!text) {
+                text = `Para Camila:\n\nEste árbol no tiene mil hojas, pero guarda lo que importa: los latidos que empezaron contigo, y el amor que, día tras día, sigue echando raíz en mí.\n\nAgradezco que seas tú la persona con quien me unió Dios. Sigamos juntos, cumplamos ese sueño y meta que solo tú y yo entendemos.`;
+            } else {
+                text = decodeURIComponent(text).replace(/\\n/g, '\n');
+            }
+            
+            const container = document.getElementById('dedication-text');
+            container.classList.add('typing');
+            let i = 0;
+            
+            function type() {
+                if (i < text.length) {
+                    container.textContent = text.slice(0, i + 1);
+                    i++;
+                    
+                    let delay = 45;
+                    const char = text[i - 1];
+                    
+                    if (char === '\n') delay = 600;
+                    else if (char === ',' || char === '，') delay = 250;
+                    else if (char === '.' || char === '。' || char === ';' || char === ':') delay = 400;
+                    
+                    setTimeout(type, delay);
+                } else {
+                    setTimeout(showSignature, 600);
+                }
+            }
+            type();
+        }
+
+        function showSignature() {
+            const dedication = document.getElementById('dedication-text');
+            let signature = dedication.querySelector('#signature');
+            
+            if (!signature) {
+                signature = document.createElement('div');
+                signature.id = 'signature';
+                signature.className = 'signature';
+                dedication.appendChild(signature);
+            }
+            
+            let firma = getURLParam('firma');
+            signature.textContent = firma ? decodeURIComponent(firma) : "Con amor, Luis ❤️";
+            signature.classList.add('visible');
+        }
+
+        function startFloatingObjects() {
+            const container = document.getElementById('floating-objects');
+            let count = 0;
+            
+            function spawn() {
+                if (count > 50) return;
+                
+                const el = document.createElement('div');
+                el.className = 'floating-item floating-petal';
+                el.style.left = `${Math.random() * 90 + 2}%`;
+                el.style.top = `${100 + Math.random() * 10}%`;
+                el.style.opacity = `${0.7 + Math.random() * 0.3}`;
+                
+                container.appendChild(el);
+                
+                const duration = 6000 + Math.random() * 4000;
+                const drift = (Math.random() - 0.5) * 60;
+                
+                setTimeout(() => {
+                    el.style.transition = `transform ${duration}ms linear, opacity 1.2s`;
+                    el.style.transform = `translate(${drift}px, -110vh) scale(${0.8 + Math.random() * 0.6}) rotate(${Math.random() * 360}deg)`;
+                    el.style.opacity = '0.2';
+                }, 30);
+
+                setTimeout(() => {
+                    if (el.parentNode) el.parentNode.removeChild(el);
+                }, duration + 2000);
+
+                count++;
+                setTimeout(spawn, 350 + Math.random() * 500);
+            }
+            spawn();
+        }
+
+        function showCountdown() {
+            const container = document.getElementById('countdown');
+            let startParam = getURLParam('start');
+            let eventParam = getURLParam('event');
+            
+            let startDate = startParam ? new Date(`${startParam}T00:00:00`) : new Date('2022-11-01T00:00:00'); 
+            let eventDate = eventParam ? new Date(`${eventParam}T00:00:00`) : new Date('2025-11-01T00:00:00');
+
+            function update() {
+                const now = new Date();
+                const diff = now - startDate;
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                
+                const eventDiff = eventDate - now;
+                const eventDays = Math.max(0, Math.floor(eventDiff / (1000 * 60 * 60 * 24)));
+                const eventHours = Math.max(0, Math.floor((eventDiff / (1000 * 60 * 60)) % 24));
+                const eventMinutes = Math.max(0, Math.floor((eventDiff / (1000 * 60)) % 60));
+                const eventSeconds = Math.max(0, Math.floor((eventDiff / 1000) % 60));
+
+                container.innerHTML = `Llevamos juntos: <b>${days}</b> días<br>Nuestro aniversario: <b>${eventDays}d ${eventHours}h ${eventMinutes}m ${eventSeconds}s</b>`;
+                container.classList.add('visible');
+            }
+            
+            update();
+            setInterval(update, 1000);
+        }
+    </script>
+</body>
+</html>
